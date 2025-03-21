@@ -1,0 +1,60 @@
+#<!DOCTYPE html>
+> 1. * 1. <html>
+***
+
+<head>
+    <title>Video Downloader</title>
+</head>
+<body>
+    <h1>Download Videos</h1>
+    <input type="url" id="url" placeholder="Paste URL here...">
+    <button onclick="handleSubmit()">Download</button>
+    <div id="result"></div>
+    <script>
+        async function handleSubmit() {
+            const url = document.getElementById('url').value;
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = "Processing...";
+            
+            // Send URL to backend
+            const response = await fetch('/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+            
+            const data = await response.json();
+            if (data.error) {
+                resultDiv.innerHTML = `Error: ${data.error}`;
+            } else {
+                resultDiv.innerHTML = `<a href="${data.downloadUrl}" download>Download Video</a>`;
+            }
+        }
+    </script>
+</body>
+</html> ##from flask import Flask, request, jsonify
+import re
+import youtube_dl  # For educational purposes only
+
+app = Flask(__name__)
+
+@app.route('/download', methods=['POST'])
+def download():
+    url = request.json.get('url')
+    
+    # Validate URL format
+    if not re.match(r'^(https?://)(www\.)?(youtube|facebook|instagram)\.', url):
+        return jsonify({ 'error': 'Invalid URL' })
+    
+    try:
+        # Extract video info (use yt-dlp or similar libraries)
+        ydl_opts = { 'quiet': True }
+        with youtube_dl.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            download_url = info['url']
+            return jsonify({ 'downloadUrl': download_url })
+    except Exception as e:
+        return jsonify({ 'error': str(e) })
+
+if __name__ == '__main__':
+    app.run() **__**Welcome to the video-dounlodar- wiki!
